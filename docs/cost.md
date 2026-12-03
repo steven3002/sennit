@@ -11,8 +11,8 @@ numbers are measured and which are quoted.
 
 ## 1. The free tier
 
-`sia.storage` grants every approved app **50 GB (46.57 GiB) of pinned data**, up to 3 apps, on
-approval. There is no wallet, no payment, no contract negotiation, and no funding step. The indexer
+`sia.storage`'s free plan holds **50 GB (46.57 GiB) of pinned data** and lists 3 apps. There is no
+wallet, no payment, no contract negotiation, and no funding step. The indexer
 funds host accounts on your behalf; your app's entire economic interface is one call reporting how
 much you have pinned and how much remains.
 
@@ -34,7 +34,7 @@ That 48,000× gap is the whole reason this project has a packer and a repack com
 | Free | No charge | 50 GB |
 | Plus | $7.99 / month | 500 GB |
 | Pro | $14.99 / month | 5 TB |
-| Ultimate | $19.99 / month | 10 TB |
+| Unlimited | $19.99 / month | 10 TB, then $4.99 / TB-month |
 
 Pro works out at about **$3.00 per TB per month**, which sits on top of a raw network cost of
 $3.3–3.7 per TiB per month (§3). They are reselling close to cost.
@@ -106,7 +106,7 @@ Specifically:
 
 - Host prices and the SC/USD exchange rate were read live on **2026-08-02** from the Sia Foundation's
   own explorer API. **Both are spot readings and both move.**
-- The hosted tier prices were read from `sia.storage` the same day.
+- The hosted tier prices were read from `sia.storage` the same day, and again on 2026-12-03.
 - The record sizes, the slab quantum and the packing density are **measured** from real writes to
   the live network, not estimated.
 - Self-hosted indexer *behaviour* is unmeasured. Its *prices* are the network prices above.

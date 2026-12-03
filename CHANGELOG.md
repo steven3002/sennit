@@ -6,6 +6,22 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Changed
+
+- **The quickstart says what connecting involves.** The sia.storage account it uses and how one
+  signs in, what the company's privacy policy says it may collect, and that `connect` still
+  registers the installation after the connection request is accepted on sia.storage's page. It
+  names the limit on apps, the `key has no remaining uses` error and the way out, what `connect`
+  stores on each system, and its requests to the storage hosts. The approval link is shown in its
+  real form, `https://sia.storage/auth/connect/<id>`.
+- **Restoring on another machine is documented**: connect with the same phrase and account, then
+  `sennit hydrate --depth index` into a new, empty folder.
+- **The README starts with a way to try Sennit offline**, with nothing to sign up for, and the
+  quickstart gives the `go install` lines beside the release downloads, with what to do when
+  `GOTOOLCHAIN` is not `auto`.
+- **The cost page matches sia.storage's pricing page**: the free plan holds 50 GB and lists 3 apps,
+  and the top tier is called Unlimited.
+
 ## [0.2.0-beta-mvp], 2026-11-23
 
 **The first release people are asked to use.** The same substrate as 0.1.0-beta-mvp, with a

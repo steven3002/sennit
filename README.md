@@ -11,6 +11,40 @@ Sennit gives an AI agent a long-term memory that belongs to **you** rather than 
 > [Status](docs/status.md) for what is and is not proven, and [What's changing](docs/whats-changing.md)
 > for the parts of the quickstart a coming release replaces.
 
+## Try it offline first
+
+With `--offline` there is nothing to sign up for: the vault stays on this device and Sennit
+contacts no indexer. Install `sennit` from the release as in
+[step 1 of the quickstart](docs/quickstart.md#1-install), or with
+`go install github.com/steven3002/sennit/cmd/sennit@latest`, then:
+
+```sh
+sennit init --new-phrase                     # prints twelve words: keep them
+export SENNIT_PHRASE="<the twelve words init printed>"
+sennit init --offline
+sennit remember --offline --context "From the team runbook." "The staging database is reset every Monday."
+sennit recall --offline "when is staging wiped"
+```
+
+```
+✓ Found 1 memory (0.5s)
+
+MATCH  TYPE  MEMORY                                       TAGS
+0.66   fact  The staging database is reset every Monday.
+```
+
+In PowerShell the second line is `$env:SENNIT_PHRASE = "<the twelve words init printed>"`; the rest
+is the same.
+
+The first command to open a vault downloads the embedding model, about 130 MB, from Hugging Face
+into the vault's `models` folder, so once per vault folder. The vault is `~/.sennit` unless
+`SENNIT_HOME` says otherwise. To keep one copy for every vault, or use one you already have, set
+`SENNIT_MODEL_DIR` to that `models` folder.
+
+Keep the phrase: the vault opens only with it. To go on to Sia, carry on from
+[step 3 of the quickstart](docs/quickstart.md#3-approve-this-installation) with the same phrase; the
+memories you made here are already queued for it.
+
 ---
 
 ## Why
@@ -56,15 +90,16 @@ something. About ten minutes, most of it one download and one approval click.
 
 **→ [Quickstart](docs/quickstart.md)**
 
-No Sia node, no wallet and no payment are needed; the hosted indexer's free tier covers it.
-`init`, `remember`, `recall` and `status` also take `--offline` if you want to see recall working
-before connecting to Sia; the commands that move data to or from the network need the indexer.
+No Sia node, no wallet and no payment are needed. Connecting uses an account with The Sia Storage
+Company at [sia.storage](https://sia.storage), and its free plan covers the quickstart;
+[step 3](docs/quickstart.md#3-approve-this-installation) says what the account involves. To see
+recall working before any of that, [try it offline first](#try-it-offline-first).
 
 ## Documentation
 
 | Page | What it covers |
 |---|---|
-| [Quickstart](docs/quickstart.md) | Install, recovery phrase, approval, first memory, recall, connecting an MCP client |
+| [Quickstart](docs/quickstart.md) | Install, recovery phrase, approval, first memory, recall, connecting an MCP client, another machine |
 | [Storage](docs/storage.md) | Why "saved" is not "on Sia", flushing, forgetting, quota, and reclaiming storage |
 | [Cost](docs/cost.md) | What storage costs, the arithmetic and its sources |
 | [Status](docs/status.md) | What is built, what is measured against live Sia, and what is not proven |
