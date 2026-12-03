@@ -53,6 +53,14 @@ You have not completed step 3 as this account. Run `sennit connect`: it approves
 and stores the key, with the phrase, for every later run. To work without an indexer entirely, pass
 `--offline`.
 
+## "key has no remaining uses"
+
+`sennit connect` stops with this after you accept the connection request: your sia.storage account
+has no room for a new app, so this phrase was not registered and nothing was stored. A phrase
+already connected with this account still connects. To make room, delete an app you no longer use
+on sia.storage, after reading what that does in [step 3](quickstart.md#3-approve-this-installation),
+and run `sennit connect` again.
+
 ## A command waits half a minute, then says the credential store did not answer
 
 The phrase and the key are stored in your operating system's credential store, and it did not

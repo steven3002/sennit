@@ -6,11 +6,14 @@ Roughly ten minutes, most of it waiting for one download and one approval click.
 
 ## What you need
 
-- **About 300 MB of free disk**, mostly the ~130 MB embedding model. Building from source instead
-  wants about 1 GB, for the Go build cache.
-- **A browser**, once, to approve this installation with an indexer.
-- **Go 1.26.5 or newer**, *only if you build from source* (`go.mod` sets it). If `go version` does
-  not print it, see [Troubleshooting](troubleshooting.md#go-is-installed-but-go-version-fails).
+- **About 300 MB of free disk**, mostly the ~130 MB embedding model. Installing with Go or building
+  from source instead wants about 1.5 GB, for Go's module and build caches.
+- **A browser and a [sia.storage](https://sia.storage) account**, once, to approve this
+  installation with an indexer (step 3).
+- **Go 1.21 or newer**, *only if you install with Go or build from source*: `go.mod` asks for
+  1.26.5, which an older `go` fetches by itself when `GOTOOLCHAIN` is `auto`, the default (step 1).
+  If `go version` fails, see
+  [Troubleshooting](troubleshooting.md#go-is-installed-but-go-version-fails).
 - No Sia node. No wallet. No payment, the hosted indexer's free tier covers the quickstart.
 
 ## 1. Install
@@ -97,6 +100,24 @@ same thing by hand.
 
 > ⚠️ **On Windows** the vault defaults to `C:\Users\<you>\.sennit`, which works but is a Unix
 > convention rather than a native one. Set `SENNIT_HOME` if you would rather it lived elsewhere.
+
+**Or install with Go:**
+
+```sh
+go install github.com/steven3002/sennit/cmd/sennit@latest
+go install github.com/steven3002/sennit/cmd/sennit-mcp@latest
+```
+
+They land in `$(go env GOPATH)/bin`, or in `GOBIN` if you set it, and that folder needs to be on
+your `PATH`. `go.mod` asks for Go 1.26.5. From Go 1.21 on, an older `go` downloads a new enough
+toolchain and builds with it when `GOTOOLCHAIN` is `auto`, the default, which `go env GOTOOLCHAIN`
+shows. If it shows something else, such as the `local` that Fedora's packaged Go sets, put
+`GOTOOLCHAIN=auto` in front of each line, or use the release download above. In PowerShell, run this
+first:
+
+```powershell
+$env:GOTOOLCHAIN = "auto"
+```
 
 **Or build from source.** No cgo and no system libraries, so this works anywhere Go does:
 
@@ -191,6 +212,14 @@ table.
 
 Storing on Sia needs an **app key**, which an indexer issues after you approve it in a browser.
 
+**Approving happens at [sia.storage](https://sia.storage), run by The Sia Storage Company**, the
+indexer `connect` uses unless told otherwise. You sign in there; if you have no account, one is made
+for you, free. The sign-in page offers an email address, a passkey, Google, Apple or GitHub, and the
+free plan's 50 GB covers this quickstart. The company's
+[privacy policy](https://sia.storage/resources/privacy) says it may collect contact details such as
+your name and email address, how you use the site and its services, device identifiers and your IP
+address, and payment details, which a payment processor handles.
+
 ```sh
 sennit connect
 ```
@@ -202,12 +231,15 @@ Connecting to https://sia.storage
 This needs one approval in a browser. The link below expires after about ten
 minutes; a fresh one is issued automatically until you approve or the budget runs out.
 
-  approve this: https://sia.storage/approve?...
+  approve this: https://sia.storage/auth/connect/<id>
 
 ◍  Waiting for approval… (48s · ctrl+c to cancel)
 ```
 
-When you approve, it registers this installation, waits for the account to become usable, and ends:
+The link opens sia.storage's page for this request: sign in, then accept the connection request.
+The page's last step reads "Done", but `connect` is not done yet, so wait for the terminal: it
+registers this installation, gets the list of storage hosts from the indexer and asks each host for
+its prices, waits for the account to become usable, and ends:
 
 ```
 ✓ Connected: app key 3f9a1c2b… stored in Windows Credential Manager (1m42s)
@@ -223,7 +255,13 @@ Ready     after 16s, 40.00 MiB of 46.57 GiB quota in use
 **The phrase and the key are now stored as the default profile**, in your operating system's
 credential store: Credential Manager on Windows, the login keychain on macOS, the Secret Service
 keyring on Linux. Every later `sennit` command and `sennit-mcp` read them from there, so nothing
-needs setting in a new shell. The indexer that issued the key is kept beside them.
+needs setting in a new shell. The indexer that issued the key is kept beside them, in a
+`profiles.json` that holds no secret, with an empty `profiles.lock` beside it. On Windows that is
+two generic credentials, `sennit:default/phrase` and `sennit:default/app-key`, and those two files
+in `%AppData%\sennit`; on macOS and Linux, two items under the service `sennit`, `default/phrase`
+and `default/app-key`, and the two files in `~/Library/Application Support/sennit` or
+`~/.config/sennit`.
+[Troubleshooting](troubleshooting.md#removing-the-stored-phrase-and-key) says how to remove them.
 
 **Where there is no credential store**, as on a Linux server with no desktop, they are kept in a file
 only your account can open, `~/.config/sennit/secrets.json`, and `connect` says so. A file promises
@@ -241,9 +279,17 @@ The file is a secret: it is written for your account alone, and it belongs in `.
 - **The link expires after about ten minutes.** If you go and find a browser and the link is dead,
   `connect` has already issued a fresh one, use the newest link it printed.
 - **Approval is not readiness.** After you approve, the indexer funds host accounts, which took
-  **~16 s** when we measured it. `connect` waits for that on your behalf. If it is stopped before
-  then, an upload can fail with an error about *hosts*, which says nothing about waiting;
-  `sennit flush` waits up to 90 seconds for the account before it uploads.
+  **~16 s** when we measured it, and 42 s in a later check. `connect` waits up to 90 seconds for
+  that on your behalf. If it is stopped before then, an upload can fail with an error about
+  *hosts*, which says nothing about waiting; `sennit flush` waits up to 90 seconds for the account
+  before it uploads.
+
+**Each new phrase is a new app on your account, and the room for apps is limited**: sia.storage's
+pricing lists 3 apps on the free plan. Connecting again with the same phrase and the same account,
+on any machine, gets the same app key back and needs no new room. When there is no room, `connect`
+fails after you accept, with `key has no remaining uses`, and stores nothing. Deleting an app you no
+longer use on sia.storage makes room. That cuts off the app's access at once, so delete only one
+whose memories you no longer need.
 
 ## 4. Prepare the vault
 
@@ -261,7 +307,7 @@ Quota    40.00 MiB used of 46.57 GiB (46.53 GiB free)
 
 While it works it shows one line saying what it is waiting on, which is worth watching the first
 time: most of those ten seconds are spent connecting to Sia's hosts. The first run also downloads
-the embedding model (~130 MB, once), and says so.
+the embedding model (~130 MB, once per vault folder), and says so.
 
 ## 5. Remember something
 
@@ -393,6 +439,27 @@ page does not guess at them.
 
 The server exposes `remember`, `recall`, `browse`, `open`, `save_session` and `forget`, plus a
 `/resume` prompt. Two clients can run against one vault at once, each in its own process.
+
+## On another machine
+
+A second machine needs the same phrase and one approval with the same sia.storage account. Install
+Sennit there (step 1), then:
+
+```sh
+sennit connect
+sennit hydrate --depth index
+```
+
+`connect` gets back the app key this phrase already has, so it needs no new room on your account;
+with another account, the same phrase gives a different app key, which sees none of what you
+stored. `hydrate` makes the vault's folder itself, so it needs no `init`. `--depth` says how far it
+goes: `catalog` only locates each record, which is fetched from Sia when read; `metadata`, the
+default, also keeps every record on this machine but without search vectors, so `recall` finds
+nothing; `index` adds the vectors.
+
+Restore into a new, empty folder, once: a second `hydrate` into the same folder counts the same
+storage twice. If you have already run it without `--depth index`, move the folder it made aside
+(`~/.sennit` unless `SENNIT_HOME` says otherwise) and run `sennit hydrate --depth index` again.
 
 ## Trying it without Sia
 
